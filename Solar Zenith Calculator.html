@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Zenith Angle Calculator | Spectroscopy Project</title>
+    
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --space-bg: #02010a;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --accent-glow: #00d4ff;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+            background-attachment: fixed;
+            color: white;
+            font-family: 'Roboto', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Animated Stars Background Effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat;
+            z-index: -1;
+            animation: move-stars 100s linear infinite;
+        }
+
+        @keyframes move-stars {
+            from { background-position: 0 0; }
+            to { background-position: 1000px 1000px; }
+        }
+
+        .container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+
+        /* Glassmorphism Card */
+        .card {
+            background: var(---glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 650px;
+            width: 100%;
+            animation: fadeIn 1.5s ease-out;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            color: var(--accent-glow);
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .form-label { color: #ccc; font-size: 0.9rem; margin-bottom: 5px; }
+
+        .form-control {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            background: rgba(0, 0, 0, 0.5);
+            border-color: var(--accent-glow);
+            color: white;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* Galactic Button */
+        .btn-primary {
+            background: linear-gradient(45deg, #00d4ff, #0055ff);
+            border: none;
+            border-radius: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            padding: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.6);
+        }
+
+        #result-box {
+            display: none;
+            margin-top: 25px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--accent-glow);
+            border-radius: 15px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .footer-highlight { color: var(--accent-glow); font-weight: bold; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <h2 class="text-center mb-4">Solar Zenith Calculator</h2>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Latitude (°N)</label>
+                    <input type="number" id="lat" class="form-control" value="11.3216" step="0.0001">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Longitude (°E)</label>
+                    <input type="number" id="lon" class="form-control" value="75.9336" step="0.0001">
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label">Standard Meridian (°E)</label>
+                    <input type="number" id="meridian" class="form-control" value="82.5" step="0.1">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Date</label>
+                    <input type="date" id="date" class="form-control" value="2025-12-30">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Time (Local)</label>
+                    <input type="time" id="time" class="form-control" value="12:00">
+                </div>
+                <button py-click="calculate_ui" class="btn btn-primary w-100 mt-4">Initiate Calculation</button>
+            </div>
+
+            <div id="result-box" class="p-3 text-center">
+                <h5 class="text-white-50">Zenith Angle Result</h5>
+                <p id="output" class="fs-2 fw-bold text-white mb-0">--</p>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <footer>
+        <p>Spectroscopy Project | Developed by <span class="footer-highlight">Anurag</span></p>
+        <p style="font-size: 0.6rem; opacity: 0.5;">Computation based on Solar Declination & Equation of Time Formulas</p>
+    </footer>
+
+    <script type="py">
+        import math
+        from datetime import datetime
+        from pyscript import document
+
+        def calculate_ui(event):
+            try:
+                # 1. Get Inputs from HTML
+                lat = float(document.querySelector("#lat").value)
+                lon = float(document.querySelector("#lon").value)
+                meridian = float(document.querySelector("#meridian").value)
+                date_str = document.querySelector("#date").value
+                time_str = document.querySelector("#time").value
+
+                # 2. Parse Date/Time
+                dt = datetime.strptime(f"{date_str} {time_str}", "%Y-%m-%d %H:%M")
+                n = dt.timetuple().tm_yday
+
+                # 3. Solar Declination (delta)
+                delta = 23.45 * math.sin(math.radians(360 * (284 + n) / 365))
+
+                # 4. Equation of Time (ET)
+                f = 279.575 + 0.98565 * n
+                fr = math.radians(f)
+                et_seconds = (-104.7 * math.sin(fr) + 596.2 * math.sin(2*fr) + 
+                              4.3 * math.sin(3*fr) - 12.7 * math.sin(4*fr) - 
+                              429.3 * math.cos(fr) - 2.0 * math.cos(2*fr) + 
+                              19.3 * math.cos(3*fr))
+                ET = et_seconds / 3600.0
+
+                # 5. Solar Noon (t0) and Hour Angle (h)
+                LC = (lon - meridian) / 15.0
+                t0 = 12 - LC - ET
+                t_curr = dt.hour + dt.minute/60.0
+                h = 15 * (t_curr - t0)
+
+                # 6. Zenith Angle (psi)
+                phi_rad = math.radians(lat)
+                delta_rad = math.radians(delta)
+                h_rad = math.radians(h)
+                
+                cos_psi = (math.sin(phi_rad) * math.sin(delta_rad) + 
+                           math.cos(phi_rad) * math.cos(delta_rad) * math.cos(h_rad))
+                
+                psi = math.degrees(math.acos(max(-1.0, min(1.0, cos_psi))))
+
+                # 7. Update UI with Animation
+                result_box = document.querySelector("#result-box")
+                output = document.querySelector("#output")
+                result_box.style.display = "block"
+                output.innerText = f"{round(psi, 4)}°"
+            except Exception as e:
+                print(f"Error: {e}")
+    </script>
+</body>
+</html>
